@@ -1,0 +1,93 @@
+{% extends "base.html" %} {% block title %}
+Home {% endblock %} {% block content%}
+
+<div class="text-center py-5">
+  <h1 class="display-4 fw-bold">Discover Amazing Recipes 🍲</h1>
+
+  <p class="lead">
+    Find recipes from around the world with videos, ingredients and step-by-step
+    instructions.
+  </p>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <form>
+      <div class="input-group">
+        <input
+          type="text"
+          class="form-control"
+          placeholder="Search recipes..."
+        />
+
+        <button class="btn btn-success">
+          <i class="bi bi-search"></i>
+
+          Search
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<hr class="my-5" />
+
+<h2 class="mb-4">Featured Recipes</h2>
+
+<div class="row">
+  <div class="col-md-4">
+    <div class="card shadow">
+      <img
+        src="https://picsum.photos/400/250"
+        class="card-img-top"
+        alt="Butter Chicken"
+      />
+
+      <div class="card-body">
+        <h5 class="card-title">Butter Chicken</h5>
+
+        <p class="card-text">Creamy and delicious North Indian curry.</p>
+
+        <a href="#" class="btn btn-success"> View Recipe </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card shadow">
+      <img
+        src="https://picsum.photos/401/250"
+        class="card-img-top"
+        alt="Veg Biryani"
+      />
+
+      <div class="card-body">
+        <h5 class="card-title">Veg Biryani</h5>
+
+        <p class="card-text">Aromatic rice with vegetables and spices.</p>
+
+        <a href="#" class="btn btn-success"> View Recipe </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card shadow">
+      <img
+        src="https://picsum.photos/402/250"
+        class="card-img-top"
+        alt="Chocolate Cake"
+      />
+
+      <div class="card-body">
+        <h5 class="card-title">Chocolate Cake</h5>
+
+        <p class="card-text">Rich and moist homemade cake.</p>
+
+        <a href="#" class="btn btn-success"> View Recipe </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
