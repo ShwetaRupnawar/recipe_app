@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}
+Delete Recipe
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-6">
+
+            <div class="card shadow">
+
+                <div class="card-header bg-danger text-white">
+
+                    <h3 class="mb-0">
+                        ⚠️ Delete Recipe
+                    </h3>
+
+                </div>
+
+                <div class="card-body text-center">
+
+                    <h4 class="mb-4">
+                        Are you sure you want to delete
+                    </h4>
+
+                    <h3 class="text-danger">
+                        "{{ recipe.recipe_title }}"
+                    </h3>
+
+                    <form method="POST" class="mt-4">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="btn btn-danger">
+
+                            Delete Recipe
+
+                        </button>
+
+                        <a href="{% url 'recipe_detail' recipe.id %}"
+                           class="btn btn-secondary">
+
+                            Cancel
+
+                        </a>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

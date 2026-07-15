@@ -1,0 +1,346 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ recipe.recipe_title }}
+{% endblock %}
+
+{% block css %}
+<style>
+.star-rating {
+    direction: rtl;
+    display: inline-flex;
+}
+.star-rating input {
+    display: none;
+}
+.star-rating label {
+    color: #ddd;
+    font-size: 2rem;
+    padding: 0 0.15rem;
+    cursor: pointer;
+    transition: color 0.2s ease-in-out;
+    font-family: "bootstrap-icons" !important;
+    font-style: normal;
+    font-weight: normal !important;
+}
+.star-rating label:hover,
+.star-rating label:hover ~ label,
+.star-rating input:checked ~ label {
+    color: #ffc107;
+}
+.star-rating label::before {
+    content: "\f588"; /* bi-star */
+}
+.star-rating label:hover::before,
+.star-rating label:hover ~ label::before,
+.star-rating input:checked ~ label::before {
+    content: "\f586"; /* bi-star-fill */
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="card shadow-lg border-0">
+
+        <div class="card-body p-4 p-md-5">
+
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                {% if recipe.cuisine %}
+                    <span class="badge bg-success-subtle text-success fs-6 px-3 py-2 rounded-pill"><i class="bi bi-globe"></i> {{ recipe.clean_cuisine }}</span>
+                {% endif %}
+                {% if recipe.course %}
+                    <span class="badge bg-primary-subtle text-primary fs-6 px-3 py-2 rounded-pill"><i class="bi bi-egg-fried"></i> {{ recipe.course }}</span>
+                {% endif %}
+                {% if recipe.diet %}
+                    <span class="badge bg-warning-subtle text-warning-emphasis fs-6 px-3 py-2 rounded-pill"><i class="bi bi-heart-pulse"></i> {{ recipe.diet }}</span>
+                {% endif %}
+            </div>
+
+            <h1 class="fw-bold mb-2 text-success display-5">
+                {{ recipe.recipe_title }}
+            </h1>
+
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <span class="fs-4 text-warning">
+                    <i class="bi bi-star-fill"></i> {{ recipe.rating|default:"0" }}
+                </span>
+                <span class="text-muted">
+                    ({{ recipe.vote_count }} Votes) &bull; <i class="bi bi-eye"></i> {{ recipe.views_count }} Views
+                </span>
+            </div>
+
+            <div class="p-4 bg-light rounded border mb-4">
+                <div class="row g-4">
+                    <div class="col-6 col-md-3">
+                        <div class="text-muted small text-uppercase fw-bold mb-1"><i class="bi bi-clock"></i> Prep Time</div>
+                        <div class="fs-5 fw-semibold text-dark">{{ recipe.prep_time|default:"N/A" }}</div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="text-muted small text-uppercase fw-bold mb-1"><i class="bi bi-fire"></i> Cook Time</div>
+                        <div class="fs-5 fw-semibold text-dark">{{ recipe.cook_time|default:"N/A" }}</div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="text-muted small text-uppercase fw-bold mb-1"><i class="bi bi-person"></i> Author</div>
+                        <div class="fs-5 fw-semibold">
+                            {% if recipe.owner %}
+                                <a href="{% url 'view_profile' recipe.owner.id %}" class="text-success text-decoration-none fw-bold">
+                                    {{ recipe.owner.first_name|default:recipe.owner.email }}
+                                </a>
+                            {% else %}
+                                <span class="text-dark">{{ recipe.author|default:"Unknown" }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="text-muted small text-uppercase fw-bold mb-1"><i class="bi bi-heart-pulse"></i> Health Info</div>
+                        <div class="fs-5 fw-semibold text-dark">{{ recipe.record_health|default:"General" }}</div>
+                    </div>
+                </div>
+            </div>
+
+            {% if recipe.description %}
+                <div class="mb-4">
+                    <h4 class="fw-bold text-success mb-2">Description</h4>
+                    <p class="lead fs-6 text-secondary">{{ recipe.description }}</p>
+                </div>
+                <hr class="my-4">
+            {% endif %}
+
+            <h3 class="fw-bold mb-3 text-success">Ingredients</h3>
+            <div class="row row-cols-1 row-cols-md-2 g-2 mb-4">
+                {% for ingredient in ingredients %}
+                    <div class="col">
+                        <div class="recipe-list-item d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill text-success me-3"></i>
+                            <span>{{ ingredient }}</span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <hr class="my-4">
+
+            <h3 class="fw-bold mb-3 text-success">Instructions</h3>
+            <div class="mb-4">
+                {% for instruction in instructions %}
+                    <div class="instruction-step">
+                        <div class="fw-bold text-success mb-1">Step {{ forloop.counter }}</div>
+                        <p class="mb-0 text-dark">{{ instruction }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Recipe Action Bar -->
+            {% if request.user.is_authenticated %}
+                <hr class="my-4">
+                <div class="row align-items-center g-3 mb-3">
+                    <div class="col-auto">
+                        <!-- Favorites Form -->
+                        <form method="POST" action="{% url 'toggle_favorite' recipe.id %}" class="d-inline">
+                            {% csrf_token %}
+                            {% if request.user in recipe.favorites.all %}
+                                <button type="submit" class="btn btn-danger rounded-pill px-4">
+                                    <i class="bi bi-heart-fill"></i> Remove Favorite
+                                </button>
+                            {% else %}
+                                <button type="submit" class="btn btn-outline-danger rounded-pill px-4">
+                                    <i class="bi bi-heart"></i> Add to Favorites
+                                </button>
+                            {% endif %}
+                        </form>
+                    </div>
+
+                    {% if user_collections %}
+                    <div class="col-auto">
+                        <!-- Collections Toggle Selector -->
+                        <form method="POST" action="{% url 'toggle_recipe_collection' recipe.id %}" class="d-inline-flex align-items-center gap-2">
+                            {% csrf_token %}
+                            <div class="dropdown">
+                                <button class="btn btn-outline-success dropdown-toggle rounded-pill px-4" type="button" id="collectionsDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-folder-plus"></i> Save to Board
+                                </button>
+                                <ul class="dropdown-menu p-3 shadow-lg border-0" aria-labelledby="collectionsDropdown" style="min-width: 260px;">
+                                    <h6 class="dropdown-header px-0 fw-bold text-success mb-2">My Recipe Boards</h6>
+                                    {% for col in user_collections %}
+                                        <li class="mb-2">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="collections" value="{{ col.id }}" id="colCheck{{ col.id }}"
+                                                       {% if col.id in recipe_collection_ids %}checked{% endif %}>
+                                                <label class="form-check-label text-dark text-truncate d-block" for="colCheck{{ col.id }}" style="max-width: 200px;">
+                                                    {{ col.name }}
+                                                </label>
+                                            </div>
+                                        </li>
+                                    {% endfor %}
+                                    <hr class="dropdown-divider my-2">
+                                    <button type="submit" class="btn btn-success btn-sm w-100 rounded-pill mt-1">Save Changes</button>
+                                </ul>
+                            </div>
+                        </form>
+                    </div>
+                    {% endif %}
+
+                    {% if recipe.url %}
+                    <div class="col-auto">
+                        <a href="{{ recipe.url }}" target="_blank" class="btn btn-success rounded-pill px-4">
+                            <i class="bi bi-box-arrow-up-right"></i> View Original Recipe
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            {% else %}
+                {% if recipe.url %}
+                    <hr class="my-4">
+                    <a href="{{ recipe.url }}" target="_blank" class="btn btn-success rounded-pill px-4 mb-3">
+                        <i class="bi bi-box-arrow-up-right"></i> View Original Recipe
+                    </a>
+                {% endif %}
+            {% endif %}
+
+            {% if request.user == recipe.owner %}
+                <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top">
+                    <a href="{% url 'edit_recipe' recipe.id %}" class="btn btn-warning rounded-pill px-4">
+                        <i class="bi bi-pencil-square"></i> Edit Recipe
+                    </a>
+                    <a href="{% url 'delete_recipe' recipe.id %}" class="btn btn-danger rounded-pill px-4">
+                        <i class="bi bi-trash"></i> Delete Recipe
+                    </a>
+                    <a href="{% url 'home' %}" class="btn btn-outline-secondary rounded-pill px-4 ms-auto">
+                        <i class="bi bi-arrow-left"></i> Back to Home
+                    </a>
+                </div>
+            {% else %}
+                <div class="mt-4 pt-3 border-top">
+                    <a href="{% url 'home' %}" class="btn btn-outline-secondary rounded-pill px-4">
+                        <i class="bi bi-arrow-left"></i> Back to Home
+                    </a>
+                </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <!-- Review Form & Feed Section -->
+    <div class="card shadow border-0 mt-4 p-4">
+        <h3 class="mb-4 text-success border-bottom pb-2">Community Reviews ({{ reviews.count }})</h3>
+
+        <div class="row">
+            <!-- Write a Review Form -->
+            <div class="col-md-5 mb-4">
+                <div class="card border bg-light shadow-sm">
+                    <div class="card-body">
+                        {% if request.user.is_authenticated %}
+                            <h5 class="card-title mb-3">
+                                {% if user_review %}
+                                    Update Your Review
+                                {% else %}
+                                    Write a Review
+                                {% endif %}
+                            </h5>
+                            <form method="POST" action="{% url 'add_review' recipe.id %}">
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Your Rating</label>
+                                    <div class="star-rating d-flex flex-row-reverse justify-content-end gap-1">
+                                        <input type="radio" id="star5" name="rating" value="5" {% if user_review.rating == 5 %}checked{% endif %} required />
+                                        <label for="star5" title="5 stars"></label>
+                                        <input type="radio" id="star4" name="rating" value="4" {% if user_review.rating == 4 %}checked{% endif %} />
+                                        <label for="star4" title="4 stars"></label>
+                                        <input type="radio" id="star3" name="rating" value="3" {% if user_review.rating == 3 %}checked{% endif %} />
+                                        <label for="star3" title="3 stars"></label>
+                                        <input type="radio" id="star2" name="rating" value="2" {% if user_review.rating == 2 %}checked{% endif %} />
+                                        <label for="star2" title="2 stars"></label>
+                                        <input type="radio" id="star1" name="rating" value="1" {% if user_review.rating == 1 %}checked{% endif %} />
+                                        <label for="star1" title="1 star"></label>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="comment" class="form-label fw-semibold">Comments</label>
+                                    <textarea id="comment" name="comment" rows="3" class="form-control" placeholder="Share your experience with this recipe...">{{ user_review.comment }}</textarea>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <button type="submit" class="btn btn-success">
+                                        {% if user_review %}Update{% else %}Submit{% endif %} Review
+                                    </button>
+                                    {% if user_review %}
+                                        <a href="{% url 'delete_review' user_review.id %}" class="btn btn-outline-danger btn-sm">
+                                            <i class="bi bi-trash"></i> Delete
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </form>
+                        {% else %}
+                            <div class="text-center py-4">
+                                <p class="text-muted">You must be logged in to rate and comment on recipes.</p>
+                                <a href="{% url 'signin' %}?next={{ request.path }}" class="btn btn-success btn-sm">Sign In to Review</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Review Feed -->
+            <div class="col-md-7">
+                <div class="review-list" style="max-height: 500px; overflow-y: auto;">
+                    {% if reviews %}
+                        {% for r in reviews %}
+                            <div class="card mb-3 border bg-white shadow-sm">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <!-- User Avatar -->
+                                        {% if r.user.photo %}
+                                            <img src="{{ r.user.photo.url }}" class="rounded-circle border me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                                        {% else %}
+                                            <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center border me-2" style="width: 40px; height: 40px; font-weight: bold;">
+                                                {{ r.user.first_name|default:r.user.email|slice:":1"|upper }}
+                                            </div>
+                                        {% endif %}
+                                        
+                                        <div>
+                                            <h6 class="mb-0">
+                                                <a href="{% url 'view_profile' r.user.id %}" class="text-success fw-bold text-decoration-none">
+                                                    {{ r.user.first_name|default:r.user.email }}
+                                                </a>
+                                            </h6>
+                                            <small class="text-muted">{{ r.created_at|date:"M d, Y" }}</small>
+                                        </div>
+                                        
+                                        <!-- Rating Stars -->
+                                        <div class="ms-auto text-warning">
+                                            {% if r.rating == 5 %}
+                                                ⭐⭐⭐⭐⭐
+                                            {% elif r.rating == 4 %}
+                                                ⭐⭐⭐⭐
+                                            {% elif r.rating == 3 %}
+                                                ⭐⭐⭐
+                                            {% elif r.rating == 2 %}
+                                                ⭐⭐
+                                            {% else %}
+                                                ⭐
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    {% if r.comment %}
+                                        <p class="card-text mb-0 mt-2 text-secondary">{{ r.comment }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-5 bg-light rounded border">
+                            <p class="text-muted mb-0">No reviews yet. Be the first to review this recipe!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

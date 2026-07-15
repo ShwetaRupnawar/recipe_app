@@ -7,14 +7,14 @@ from recipes.models import Recipe
 
 class Command(BaseCommand):
 
-    help = "Import recipes from food_receipes.csv"
+    help = "Import recipes from recipes.csv"
 
     def handle(self, *args, **kwargs):
 
         csv_path = (
             Path(__file__).resolve().parents[4]
             / "dataset"
-            / "food_recipes.csv"
+            / "recipes.csv"
         )
 
         with open(csv_path, "r", encoding="utf-8") as file:
@@ -26,33 +26,52 @@ class Command(BaseCommand):
 
             for row in reader:
 
-                title = row["recipe_title"].strip()
+                title = row["recipe_name"].strip()
 
-                # Skip duplicate recipes
                 if Recipe.objects.filter(recipe_title=title).exists():
                     skipped += 1
                     continue
 
                 Recipe.objects.create(
+
                     recipe_title=title,
-                    url=row["url"],
-                    record_health=row["record_health"],
-                    vote_count=int(row["vote_count"] or 0),
-                    rating=float(row["rating"] or 0),
-                    description=row["description"],
-                    cuisine=row["cuisine"],
-                    course=row["course"],
-                    diet=row["diet"],
-                    prep_time=row["prep_time"],
-                    cook_time=row["cook_time"],
-                    ingredients=row["ingredients"],
-                    instructions=row["instructions"],
-                    author=row["author"],
-                    tags=row["tags"],
-                    category=row["category"],
+
+                    url=row.get("url", ""),
+
+                    rating=float(row.get("rating") or 0),
+
+                    prep_time=row.get("prep_time", ""),
+
+                    cook_time=row.get("cook_time", ""),
+
+                    ingredients=row.get("ingredients", ""),
+
+                    instructions=row.get("directions", ""),
+
+                    cuisine=row.get("cuisine_path", ""),
+
+                    description=f"""
+Total Time: {row.get('total_time','')}
+
+Servings: {row.get('servings','')}
+
+Yield: {row.get('yield','')}
+
+Nutrition:
+{row.get('nutrition','')}
+""",
+
+                    # Fields not present in new dataset
+                    record_health=0,
+                    vote_count=0,
+                    course="",
+                    diet="",
+                    author="",
+                    tags="",
+                    category="",
                 )
 
                 imported += 1
 
-        print(f"Imported: {imported}")
-        print(f"Skipped: {skipped}")
+        self.stdout.write(self.style.SUCCESS(f"Imported: {imported}"))
+        self.stdout.write(self.style.WARNING(f"Skipped: {skipped}"))

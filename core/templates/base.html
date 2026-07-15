@@ -2,111 +2,501 @@
 
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>{% block title %} RecipeHub {% endblock %}</title>
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}RecipeHub{% endblock %}
+    </title>
 
     <!-- Bootstrap CSS -->
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-    />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
 
     <!-- Bootstrap Icons -->
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css"
-      rel="stylesheet"
-    />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css"
+          rel="stylesheet">
 
-    {% block css %} {% endblock %}
-  </head>
+    <!-- Global Custom CSS -->
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+    <link href="{% static 'core/css/assistant.css' %}" rel="stylesheet">
 
-  <body class="bg-light">
-    <!-- Navbar -->
+    {% block css %}
+    {% endblock %}
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-success shadow">
-      <div class="container">
-        <a class="navbar-brand fw-bold" href="{% url 'home' %}">
-          🍽 RecipeHub
+</head>
+
+
+<body>
+
+<!-- ================= Navbar ================= -->
+
+<div class="navbar-sticky-wrapper">
+<nav class="navbar navbar-expand-lg navbar-dark shadow">
+
+    <div class="container">
+
+        <a class="navbar-brand fw-bold"
+           href="{% url 'home' %}">
+            🍽️ RecipeHub
         </a>
 
-        <button
-          class="navbar-toggler"
-          type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#navbar"
-        >
-          <span class="navbar-toggler-icon"></span>
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbar">
+
+            <span class="navbar-toggler-icon"></span>
+
         </button>
 
-        <div class="collapse navbar-collapse" id="navbar">
-          <ul class="navbar-nav ms-auto">
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'home' %}"> Home </a>
-            </li>
+        <div class="collapse navbar-collapse"
+             id="navbar">
 
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'about' %}"> About </a>
-            </li>
+            <ul class="navbar-nav ms-auto align-items-center">
 
-            <li class="nav-item">
-              <a class="nav-link" href="#"> Recipes </a>
-            </li>
+                <!-- Home -->
 
-            {% if request.user.is_authenticated %}
+                <li class="nav-item">
 
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'profile' %}"> Profile </a>
-            </li>
+                    <a class="nav-link"
+                       href="{% url 'home' %}">
+                        <i class="bi bi-house-door"></i> Home
+                    </a>
 
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'logout' %}"> Logout </a>
-            </li>
+                </li>
 
-            {% else %}
+                <!-- About -->
 
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'signin' %}"> Login </a>
-            </li>
+                <li class="nav-item">
 
-            <li class="nav-item">
-              <a class="btn btn-warning ms-2" href="{% url 'signup' %}">
-                Sign Up
-              </a>
-            </li>
+                    <a class="nav-link"
+                       href="{% url 'about' %}">
+                        <i class="bi bi-info-circle"></i> About
+                    </a>
 
-            {% endif %}
-          </ul>
+                </li>
+
+                <!-- Logged In Menu -->
+
+                {% if request.user.is_authenticated %}
+
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'favorite_recipes' %}">
+                        <i class="bi bi-heart-fill text-danger"></i> Favorites
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'my_recipes' %}">
+                        <i class="bi bi-journal-text"></i> My Recipes
+                    </a>
+                </li>
+
+                <li class="nav-item">
+
+                    <a class="nav-link"
+                       href="{% url 'add_recipe' %}">
+
+                        <i class="bi bi-plus-circle"></i> Create Recipe
+
+                    </a>
+
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link position-relative me-2"
+                       href="{% url 'notifications' %}">
+                        <i class="bi bi-bell"></i> Notifications
+                        {% if unread_notifications_count > 0 %}
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                {{ unread_notifications_count }}
+                            </span>
+                        {% endif %}
+                    </a>
+                </li>
+
+                <li class="nav-item">
+
+                    <a class="nav-link"
+                       href="{% url 'profile' %}">
+
+                        <i class="bi bi-person-circle"></i> Profile
+
+                    </a>
+
+                </li>
+
+                <li class="nav-item">
+
+                    <a class="nav-link text-warning-emphasis"
+                       href="{% url 'logout' %}">
+
+                        <i class="bi bi-box-arrow-right"></i> Logout
+
+                    </a>
+
+                </li>
+
+                {% else %}
+
+                <!-- Guest Menu -->
+
+                <li class="nav-item">
+
+                    <a class="nav-link"
+                       href="{% url 'signin' %}">
+
+                        Login
+
+                    </a>
+
+                </li>
+
+                <li class="nav-item">
+
+                    <a class="btn btn-warning ms-2 px-3 py-1.5"
+                       href="{% url 'signup' %}">
+
+                        Sign Up
+
+                    </a>
+
+                </li>
+
+                {% endif %}
+
+            </ul>
+
         </div>
-      </div>
-    </nav>
 
-    <!-- Messages -->
-
-    <div class="container mt-3">
-      {% for message in messages %}
-
-      <div class="alert alert-success">{{ message }}</div>
-
-      {% endfor %}
     </div>
 
-    <!-- Main Content -->
+</nav>
+</div>
 
-    <div class="container py-5">{% block content %} {% endblock %}</div>
+<!-- ================= Messages ================= -->
 
-    <!-- Footer -->
+<div class="container mt-3">
 
-    <footer class="bg-dark text-white text-center p-4 mt-5">
-      <p class="mb-0">© 2026 RecipeHub</p>
-    </footer>
+    {% for message in messages %}
 
-    <!-- Bootstrap JS -->
+    <div class="alert alert-success alert-dismissible fade show">
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+        {{ message }}
 
-    {% block js %} {% endblock %}
-  </body>
+        <button class="btn-close"
+                data-bs-dismiss="alert">
+        </button>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+<!-- ================= Main Content ================= -->
+
+<div class="container py-5 animate-fade-in">
+
+    {% block content %}
+    {% endblock %}
+
+</div>
+
+<!-- ================= Footer ================= -->
+
+<footer class="bg-dark text-white text-center p-4 mt-5">
+
+    <p class="mb-0">
+        © 2026 RecipeHub | Made with ❤️ using Django
+    </p>
+
+</footer>
+<div class="chat-box" id="chatBox">
+    <div class="chat-header">
+        <div class="chat-header-info">
+            <h3 class="chat-header-title">🤖 RecipeHub AI</h3>
+            <div class="chat-header-status">
+                <span class="status-dot"></span>
+                <span>Active</span>
+            </div>
+        </div>
+        <div class="chat-header-actions">
+            <button class="chat-action-btn" id="clearChat" type="button" title="Clear Chat History">
+                <i class="bi bi-trash3"></i>
+            </button>
+            <button class="chat-action-btn close-btn" id="closeChat" type="button" title="Close Chat">
+                &times;
+            </button>
+        </div>
+    </div>
+
+    <div class="chat-body" id="chatBody">
+        <!-- Messages will be appended here -->
+        
+        <!-- Typing Indicator -->
+        <div class="typing-indicator" id="typingIndicator">
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+        </div>
+    </div>
+
+    <div class="chat-footer">
+        <div class="chat-input-wrapper">
+            <input
+                type="text"
+                id="messageInput"
+                class="chat-input"
+                placeholder="Ask about recipes, ingredients...">
+        </div>
+        <button class="chat-send-btn" id="sendBtn" title="Send Message">
+            <i class="bi bi-send-fill"></i>
+        </button>
+    </div>
+</div>
+
+<button class="ai-button" id="aiButton" title="Ask RecipeHub AI">
+    <i class="bi bi-robot"></i>
+</button>
+
+<script>
+const button = document.getElementById("aiButton");
+const chat = document.getElementById("chatBox");
+const close = document.getElementById("closeChat");
+const clear = document.getElementById("clearChat");
+const sendBtn = document.getElementById("sendBtn");
+const input = document.getElementById("messageInput");
+const chatBody = document.getElementById("chatBody");
+const typingIndicator = document.getElementById("typingIndicator");
+
+let chatHistory = [];
+
+// Initialize Chat UI & History
+function initChat() {
+    const isOpen = localStorage.getItem("recipehub_chat_open") === "true";
+    if (isOpen) {
+        chat.classList.add("show");
+    }
+    
+    const savedHistory = localStorage.getItem("recipehub_chat_history");
+    if (savedHistory) {
+        chatHistory = JSON.parse(savedHistory);
+        // Clean DOM of previous message wrappers first
+        const wrappers = chatBody.querySelectorAll(".message-wrapper");
+        wrappers.forEach(w => w.remove());
+        
+        chatHistory.forEach(msg => {
+            appendMessageUI(msg);
+        });
+        chatBody.scrollTop = chatBody.scrollHeight;
+    } else {
+        clearAndSetDefault();
+    }
+}
+
+function clearAndSetDefault() {
+    chatHistory = [];
+    localStorage.removeItem("recipehub_chat_history");
+    
+    const wrappers = chatBody.querySelectorAll(".message-wrapper");
+    wrappers.forEach(w => w.remove());
+    
+    const defaultMsg = {
+        sender: 'bot',
+        text: '👋 Hello! I am RecipeHub AI. Ask me anything about recipes, cooking tips, or ingredients!',
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        type: 'text'
+    };
+    chatHistory.push(defaultMsg);
+    localStorage.setItem("recipehub_chat_history", JSON.stringify(chatHistory));
+    appendMessageUI(defaultMsg);
+    chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+function appendMessageUI(msg) {
+    const wrapper = document.createElement("div");
+    wrapper.className = `message-wrapper ${msg.sender === 'user' ? 'user-msg' : 'bot-msg'}`;
+
+    const bubble = document.createElement("div");
+    bubble.className = "message-bubble";
+
+    if (msg.type === "recipes" && msg.recipes) {
+        let html = `
+        <div class="recipe-results-container">
+            <div class="recipe-results-header">
+                <strong>🍽️ I found these recipes:</strong>
+            </div>
+        `;
+        msg.recipes.forEach(recipe => {
+            html += `
+                <div class="recipe-card-ai">
+                    <div class="recipe-card-info">
+                        <p class="recipe-card-title">${recipe.title}</p>
+                    </div>
+                    <a href="${recipe.url}" class="recipe-card-btn btn btn-success btn-sm">
+                        View
+                    </a>
+                </div>
+            `;
+        });
+        html += "</div>";
+        bubble.innerHTML = html;
+    } else if (msg.text) {
+        bubble.innerHTML = msg.text.replace(/\n/g, '<br>');
+    }
+
+    wrapper.appendChild(bubble);
+
+    if (msg.timestamp) {
+        const meta = document.createElement("div");
+        meta.className = "message-meta";
+        meta.innerText = msg.timestamp;
+        wrapper.appendChild(meta);
+    }
+
+    // Insert message wrapper before typing indicator
+    chatBody.insertBefore(wrapper, typingIndicator);
+}
+
+function addMessage(text, sender, type = "text", recipes = null, timestamp = null) {
+    const msg = {
+        text: text,
+        sender: sender,
+        type: type,
+        recipes: recipes,
+        timestamp: timestamp || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+    chatHistory.push(msg);
+    localStorage.setItem("recipehub_chat_history", JSON.stringify(chatHistory));
+    appendMessageUI(msg);
+    chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+button.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const isShowing = chat.classList.contains("show");
+    if (isShowing) {
+        chat.classList.remove("show");
+        localStorage.setItem("recipehub_chat_open", "false");
+    } else {
+        chat.classList.add("show");
+        localStorage.setItem("recipehub_chat_open", "true");
+        chatBody.scrollTop = chatBody.scrollHeight;
+    }
+});
+
+close.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    chat.classList.remove("show");
+    localStorage.setItem("recipehub_chat_open", "false");
+});
+
+clear.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (confirm("Are you sure you want to clear chat history?")) {
+        clearAndSetDefault();
+    }
+});
+
+sendBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    sendMessage();
+});
+
+input.addEventListener("keypress", function(e) {
+    if (e.key === "Enter") {
+        sendMessage();
+    }
+});
+
+function sendMessage() {
+    const message = input.value.trim();
+    if (message === "") return;
+
+    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    addMessage(message, "user", "text", null, timestamp);
+
+    input.value = "";
+
+    // Show typing indicator
+    typingIndicator.style.display = "flex";
+    chatBody.scrollTop = chatBody.scrollHeight;
+
+    // Build context history (last 5 text messages)
+    const textHistory = chatHistory
+        .filter(m => m.sender === 'user' || (m.sender === 'bot' && m.text && m.type !== 'recipes'))
+        .slice(-5)
+        .map(m => ({
+            role: m.sender === 'user' ? 'user' : 'assistant',
+            content: m.text
+        }));
+
+    fetch("/ai/chat/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCookie("csrftoken")
+        },
+        body: JSON.stringify({
+            message: message,
+            history: textHistory
+        })
+    })
+    .then(res => {
+        if (!res.ok) throw new Error("Network response was not ok");
+        return res.json();
+    })
+    .then(data => {
+        typingIndicator.style.display = "none";
+        const botTimestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        if (data.type === "ai") {
+            addMessage(data.reply, "bot", "text", null, botTimestamp);
+        } else if (data.type === "recipes") {
+            addMessage(null, "bot", "recipes", data.recipes, botTimestamp);
+        }
+    })
+    .catch(err => {
+        typingIndicator.style.display = "none";
+        const botTimestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        addMessage("⚠️ Sorry, I encountered an error. Please try again.", "bot", "text", null, botTimestamp);
+        console.error("Chat error:", err);
+    });
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== "") {
+        const cookies = document.cookie.split(";");
+        for (let cookie of cookies) {
+            cookie = cookie.trim();
+            if (cookie.startsWith(name + "=")) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Call initializer on page load
+document.addEventListener("DOMContentLoaded", initChat);
+</script>
+
+<!-- Bootstrap JS -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+{% block js %}
+{% endblock %}
+
+</body>
 </html>

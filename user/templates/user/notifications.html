@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}
+Notifications - RecipeHub
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow border-0 p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+                    <h2 class="mb-0 fw-bold text-success">
+                        <i class="bi bi-bell-fill"></i> Notifications
+                    </h2>
+                    <span class="badge bg-success rounded-pill px-3 py-2">
+                        Total: {{ notifications.count }}
+                    </span>
+                </div>
+
+                {% if notifications %}
+                    <div class="list-group list-group-flush">
+                        {% for n in notifications %}
+                            <div class="list-group-item py-3 px-1 {% if not n.is_read %}bg-light rounded border-start border-success border-4 mb-2{% else %}border-bottom{% endif %}">
+                                <div class="d-flex align-items-center">
+                                    <!-- Notification Icon -->
+                                    <div class="me-3">
+                                        {% if n.notification_type == 'like' %}
+                                            <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center border" style="width: 45px; height: 45px;">
+                                                <i class="bi bi-heart-fill fs-5"></i>
+                                            </div>
+                                        {% elif n.notification_type == 'comment' %}
+                                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center border" style="width: 45px; height: 45px;">
+                                                <i class="bi bi-chat-left-text-fill fs-5"></i>
+                                            </div>
+                                        {% elif n.notification_type == 'follow' %}
+                                            <div class="rounded-circle bg-info text-white d-flex align-items-center justify-content-center border" style="width: 45px; height: 45px;">
+                                                <i class="bi bi-person-plus-fill fs-5"></i>
+                                            </div>
+                                        {% else %}
+                                            <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center border" style="width: 45px; height: 45px;">
+                                                <i class="bi bi-info-circle-fill fs-5"></i>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- Notification Description -->
+                                    <div class="flex-grow-1">
+                                        <p class="mb-0 text-dark">
+                                            {% if n.sender %}
+                                                <a href="{% url 'view_profile' n.sender.id %}" class="fw-bold text-success text-decoration-none">
+                                                    {{ n.sender.first_name|default:n.sender.email }}
+                                                </a>
+                                            {% else %}
+                                                <span class="fw-bold">System</span>
+                                            {% endif %}
+                                            
+                                            {% if n.notification_type == 'like' %}
+                                                liked your recipe
+                                                <a href="{% url 'recipe_detail' n.recipe.id %}" class="fw-semibold text-dark text-decoration-none">
+                                                    "{{ n.recipe.recipe_title }}"
+                                                </a>.
+                                            {% elif n.notification_type == 'comment' %}
+                                                commented on your recipe
+                                                <a href="{% url 'recipe_detail' n.recipe.id %}" class="fw-semibold text-dark text-decoration-none">
+                                                    "{{ n.recipe.recipe_title }}"
+                                                </a>.
+                                            {% elif n.notification_type == 'follow' %}
+                                                started following you.
+                                            {% endif %}
+                                        </p>
+                                        <small class="text-muted d-block mt-1">
+                                            <i class="bi bi-clock"></i> {{ n.created_at|timesince }} ago
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <div class="mb-3 text-muted">
+                            <i class="bi bi-bell-slash fs-1"></i>
+                        </div>
+                        <p class="text-muted mb-0">You don't have any notifications yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

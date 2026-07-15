@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ profile_user.first_name|default:"User Profile" }} - RecipeHub
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <!-- Sidebar / User Info Card -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow border-0 text-center p-4">
+                <div class="d-flex justify-content-center mb-3">
+                    {% if profile_user.photo %}
+                        <img src="{{ profile_user.photo.url }}" class="rounded-circle border" style="width: 150px; height: 150px; object-fit: cover;">
+                    {% else %}
+                        <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center border" style="width: 150px; height: 150px; font-size: 4.5rem; font-weight: bold; background: linear-gradient(135deg, #198754, #157347);">
+                            {{ profile_user.first_name|default:profile_user.email|slice:":1"|upper }}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <h3 class="fw-bold mb-1">{{ profile_user.first_name|default:"Recipe Explorer" }}</h3>
+                <p class="text-muted small mb-3">
+                    <i class="bi bi-envelope-fill text-secondary"></i> {{ profile_user.email }}
+                </p>
+                
+                <p class="text-muted small">
+                    <i class="bi bi-calendar-event"></i> Joined {{ profile_user.date_joined|date:"F Y" }}
+                </p>
+                
+                {% if profile_user.bio %}
+                    <div class="p-3 bg-light rounded text-secondary border mb-3 text-start" style="font-size: 0.95rem;">
+                        <i class="bi bi-quote text-success fs-4 d-block mb-1"></i>
+                        {{ profile_user.bio }}
+                    </div>
+                {% endif %}
+                
+                <!-- Follow / Unfollow Button -->
+                {% if request.user.is_authenticated %}
+                    <div class="d-grid mt-3">
+                        {% if is_following %}
+                            <a href="{% url 'toggle_follow' profile_user.id %}" class="btn btn-outline-success rounded-pill fw-bold">
+                                <i class="bi bi-person-x"></i> Unfollow
+                            </a>
+                        {% else %}
+                            <a href="{% url 'toggle_follow' profile_user.id %}" class="btn btn-success rounded-pill fw-bold">
+                                <i class="bi bi-person-plus"></i> Follow
+                            </a>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="d-grid mt-3">
+                        <a href="{% url 'signin' %}?next={{ request.path }}" class="btn btn-success rounded-pill fw-bold">
+                            Login to Follow
+                        </a>
+                    </div>
+                {% endif %}
+                
+                <hr class="my-4">
+                
+                <!-- Stats grid -->
+                <div class="row g-2 text-center">
+                    <div class="col-6">
+                        <div class="p-2 border rounded bg-light">
+                            <span class="d-block fs-4 fw-bold text-success">{{ uploaded_recipes.count }}</span>
+                            <small class="text-muted text-uppercase" style="font-size: 0.75rem;">Recipes</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-2 border rounded bg-light">
+                            <span class="d-block fs-4 fw-bold text-success">{{ profile_user.total_likes }}</span>
+                            <small class="text-muted text-uppercase" style="font-size: 0.75rem;">Total Likes</small>
+                        </div>
+                    </div>
+                    <div class="col-6 mt-2">
+                        <div class="p-2 border rounded bg-light">
+                            <span class="d-block fs-4 fw-bold text-success">{{ followers.count }}</span>
+                            <small class="text-muted text-uppercase" style="font-size: 0.75rem;">Followers</small>
+                        </div>
+                    </div>
+                    <div class="col-6 mt-2">
+                        <div class="p-2 border rounded bg-light">
+                            <span class="d-block fs-4 fw-bold text-success">{{ following.count }}</span>
+                            <small class="text-muted text-uppercase" style="font-size: 0.75rem;">Following</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Panel (Tabs) -->
+        <div class="col-lg-8">
+            <div class="card shadow border-0 p-4">
+                <!-- Navigation Tabs -->
+                <ul class="nav nav-tabs nav-fill mb-4" id="profileTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active fw-semibold" id="recipes-tab" data-bs-toggle="tab" data-bs-target="#recipes" type="button" role="tab">
+                            Uploaded Recipes
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-semibold" id="favorites-tab" data-bs-toggle="tab" data-bs-target="#favorites" type="button" role="tab">
+                            Favorites
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-semibold" id="followers-tab" data-bs-toggle="tab" data-bs-target="#followersList" type="button" role="tab">
+                            Followers ({{ followers.count }})
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-semibold" id="following-tab" data-bs-toggle="tab" data-bs-target="#followingList" type="button" role="tab">
+                            Following ({{ following.count }})
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-semibold" id="collections-tab" data-bs-toggle="tab" data-bs-target="#collections" type="button" role="tab">
+                            Collections ({{ collections.count }})
+                        </button>
+                    </li>
+                </ul>
+                
+                <!-- Tab Content -->
+                <div class="tab-content" id="profileTabsContent">
+                    <!-- Tab 1: Uploaded Recipes -->
+                    <div class="tab-pane fade show active" id="recipes" role="tabpanel">
+                        {% if uploaded_recipes %}
+                            <div class="row row-cols-1 row-cols-md-2 g-3">
+                                {% for recipe in uploaded_recipes %}
+                                    <div class="col">
+                                        <div class="card h-100 border shadow-sm">
+                                            <div class="card-body d-flex flex-column">
+                                                <h5 class="card-title fw-bold text-success mb-1">
+                                                    <a href="{% url 'recipe_detail' recipe.id %}" class="text-success text-decoration-none">{{ recipe.recipe_title }}</a>
+                                                </h5>
+                                                <p class="card-text text-secondary small mb-2 text-truncate-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                                    {{ recipe.description|default:"No description available." }}
+                                                </p>
+                                                <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center text-muted small">
+                                                    <span><i class="bi bi-star-fill text-warning"></i> {{ recipe.rating|default:"0" }}</span>
+                                                    <span><i class="bi bi-eye"></i> {{ recipe.cuisine|default:"General" }}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-5">
+                                <p class="text-muted">No uploaded recipes yet.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Tab 2: Favorite Recipes -->
+                    <div class="tab-pane fade" id="favorites" role="tabpanel">
+                        {% if favorite_recipes %}
+                            <div class="row row-cols-1 row-cols-md-2 g-3">
+                                {% for recipe in favorite_recipes %}
+                                    <div class="col">
+                                        <div class="card h-100 border shadow-sm">
+                                            <div class="card-body d-flex flex-column">
+                                                <h5 class="card-title fw-bold text-success mb-1">
+                                                    <a href="{% url 'recipe_detail' recipe.id %}" class="text-success text-decoration-none">{{ recipe.recipe_title }}</a>
+                                                </h5>
+                                                <p class="card-text text-secondary small mb-2 text-truncate-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                                    {{ recipe.description|default:"No description available." }}
+                                                </p>
+                                                <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center text-muted small">
+                                                    <span><i class="bi bi-star-fill text-warning"></i> {{ recipe.rating|default:"0" }}</span>
+                                                    <span><i class="bi bi-heart-fill text-danger"></i> Favorited</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-5">
+                                <p class="text-muted">No favorited recipes yet.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Tab 3: Collections -->
+                    <div class="tab-pane fade" id="collections" role="tabpanel">
+                        <h5 class="fw-bold mb-3">{{ profile_user.first_name|default:"User" }}'s Recipe Boards</h5>
+                        
+                        {% if collections %}
+                            <div class="row row-cols-1 row-cols-md-2 g-3">
+                                {% for col in collections %}
+                                    <div class="col">
+                                        <div class="card collection-card position-relative" onclick="location.href='{% url 'view_collection' col.id %}'">
+                                            <div class="collection-overlay">
+                                                <h4 class="fw-bold mb-1 text-white">{{ col.name }}</h4>
+                                                <p class="small text-white-50 text-truncate mb-2">{{ col.description|default:"No description" }}</p>
+                                                <div>
+                                                    <span class="badge bg-white text-dark">{{ col.recipes.count }} Recipes</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-5">
+                                <p class="text-muted mb-0">No recipe boards created yet.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Tab 4: Followers List -->
+                    <div class="tab-pane fade" id="followersList" role="tabpanel">
+                        {% if followers %}
+                            <div class="list-group list-group-flush">
+                                {% for f in followers %}
+                                    <div class="list-group-item d-flex align-items-center justify-content-between py-3 px-0 border-bottom">
+                                        <div class="d-flex align-items-center">
+                                            {% if f.photo %}
+                                                <img src="{{ f.photo.url }}" class="rounded-circle border me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                                            {% else %}
+                                                <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center border me-3" style="width: 50px; height: 50px; font-weight: bold; font-size: 1.25rem;">
+                                                    {{ f.first_name|default:f.email|slice:":1"|upper }}
+                                                </div>
+                                            {% endif %}
+                                            <div>
+                                                <h6 class="mb-0 fw-bold">
+                                                    <a href="{% url 'view_profile' f.id %}" class="text-dark text-decoration-none">{{ f.first_name|default:f.email }}</a>
+                                                </h6>
+                                                <small class="text-muted d-block text-truncate" style="max-width: 250px;">{{ f.bio|default:"No bio written yet." }}</small>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Follow Toggle for target in list if logged in and not looking at self -->
+                                        {% if request.user.is_authenticated and f != request.user %}
+                                            {% if f in request.user.following.all %}
+                                                <a href="{% url 'toggle_follow' f.id %}" class="btn btn-outline-success btn-sm rounded-pill">Unfollow</a>
+                                            {% else %}
+                                                <a href="{% url 'toggle_follow' f.id %}" class="btn btn-success btn-sm rounded-pill">Follow</a>
+                                            {% endif %}
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-5">
+                                <p class="text-muted mb-0">No followers yet.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Tab 4: Following List -->
+                    <div class="tab-pane fade" id="followingList" role="tabpanel">
+                        {% if following %}
+                            <div class="list-group list-group-flush">
+                                {% for f in following %}
+                                    <div class="list-group-item d-flex align-items-center justify-content-between py-3 px-0 border-bottom">
+                                        <div class="d-flex align-items-center">
+                                            {% if f.photo %}
+                                                <img src="{{ f.photo.url }}" class="rounded-circle border me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                                            {% else %}
+                                                <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center border me-3" style="width: 50px; height: 50px; font-weight: bold; font-size: 1.25rem;">
+                                                    {{ f.first_name|default:f.email|slice:":1"|upper }}
+                                                </div>
+                                            {% endif %}
+                                            <div>
+                                                <h6 class="mb-0 fw-bold">
+                                                    <a href="{% url 'view_profile' f.id %}" class="text-dark text-decoration-none">{{ f.first_name|default:f.email }}</a>
+                                                </h6>
+                                                <small class="text-muted d-block text-truncate" style="max-width: 250px;">{{ f.bio|default:"No bio written yet." }}</small>
+                                            </div>
+                                        </div>
+                                        
+                                        {% if request.user.is_authenticated and f != request.user %}
+                                            {% if f in request.user.following.all %}
+                                                <a href="{% url 'toggle_follow' f.id %}" class="btn btn-outline-success btn-sm rounded-pill">Unfollow</a>
+                                            {% else %}
+                                                <a href="{% url 'toggle_follow' f.id %}" class="btn btn-success btn-sm rounded-pill">Follow</a>
+                                            {% endif %}
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-5">
+                                <p class="text-muted mb-0">Not following anyone yet.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
